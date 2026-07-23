@@ -1,0 +1,92 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── Video.js override (YouTube dark theme) ───── */
+.video-js {
+  font-family: 'Roboto', sans-serif !important;
+}
+
+.video-js .vjs-control-bar {
+  background: linear-gradient(to top, rgba(0,0,0,0.8), transparent) !important;
+}
+
+.video-js .vjs-big-play-button {
+  background: rgba(0,0,0,0.6) !important;
+  border: none !important;
+  border-radius: 50% !important;
+  width: 68px !important;
+  height: 48px !important;
+  line-height: 48px !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+}
+
+.video-js .vjs-progress-holder {
+  height: 4px !important;
+}
+
+.video-js .vjs-play-progress {
+  background: #ff0033 !important;
+}
+
+.video-js .vjs-slider {
+  background: rgba(255,255,255,0.2) !important;
+}
+
+.video-js .vjs-load-progress {
+  background: rgba(255,255,255,0.3) !important;
+}
+
+/* ─── Scrollbar ────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0f0f0f;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #555;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #888;
+}
+
+/* ─── Global ───────────────────────────────────── */
+html {
+  color-scheme: dark;
+}
+
+body {
+  background: #0f0f0f;
+  color: #f1f1f1;
+}
+
+/* ─── Video card hover ─────────────────────────── */
+.video-card:hover .video-thumbnail {
+  transform: scale(1.03);
+}
+
+.video-thumbnail {
+  transition: transform 0.2s ease;
+}
+
+/* ─── Line clamp ───────────────────────────────── */
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.line-clamp-1 {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

@@ -1,0 +1,35 @@
+{
+  "name": "youtube-clone-backend",
+  "version": "1.0.0",
+  "description": "YouTube Clone - Backend API",
+  "main": "src/index.js",
+  "scripts": {
+    "dev": "nodemon src/index.js",
+    "start": "node src/index.js",
+    "migrate": "node src/db/migrate.js",
+    "seed": "node src/db/seed.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "pg": "^8.11.3",
+    "redis": "^4.6.12",
+    "bullmq": "^5.1.9",
+    "jsonwebtoken": "^9.0.2",
+    "bcryptjs": "^2.4.3",
+    "multer": "^1.4.5-lts.1",
+    "@tus/server": "^1.2.0",
+    "@tus/file-store": "^1.0.1",
+    "uuid": "^9.0.0",
+    "cors": "^2.8.5",
+    "cookie-parser": "^1.4.6",
+    "helmet": "^7.1.0",
+    "morgan": "^1.10.0",
+    "dotenv": "^16.3.1",
+    "zod": "^3.22.4",
+    "@aws-sdk/client-s3": "^3.400.0",
+    "@aws-sdk/lib-storage": "^3.400.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  }
+}
