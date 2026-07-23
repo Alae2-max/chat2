@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YouClone - يوتيوب كلون</title>
+<style>
+:root{--bg:#0f0f0f;--sf:#1a1a1a;--hv:#272727;--bd:#303030;--tx:#f1f1f1;--t2:#aaa;--rd:#ff0033;--bl:#3ea6ff}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Tahoma,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:8px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:#555;border-radius:4px}
+.navbar{position:fixed;top:0;left:0;right:0;height:56px;background:var(--bg);display:flex;align-items:center;padding:0 16px;z-index:100;gap:12px}
+.nav-left{display:flex;align-items:center;gap:12px}
+.hamburger{background:none;border:none;color:var(--tx);cursor:pointer;padding:8px;border-radius:50%;font-size:20px;transition:.2s}
+.hamburger:hover{background:var(--hv)}
+.logo{font-size:22px;font-weight:800;text-decoration:none;display:flex;align-items:center;gap:2px}
+.logo .you{color:#fff}.logo .tube{color:var(--rd)}.logo .ma{font-size:10px;color:var(--t2);margin-top:-6px}
+.search-area{flex:1;display:flex;justify-content:center;max-width:640px;margin:0 auto}
+.search-box{display:flex;width:100%}
+.search-box input{flex:1;height:40px;background:var(--bg);border:1px solid var(--bd);border-radius:0 20px 20px 0;padding:0 16px;color:var(--tx);font-size:14px;outline:none}
+.search-box input:focus{border-color:var(--bl)}
+.search-box button{height:40px;padding:0 20px;background:var(--hv);border:1px solid var(--bd);border-right:none;border-radius:20px 0 0 20px;cursor:pointer;color:var(--tx);font-size:18px;transition:.2s}
+.search-box button:hover{background:#3d3d3d}
+.nav-right{display:flex;align-items:center;gap:8px}
+.icon-btn{background:none;border:none;color:var(--tx);cursor:pointer;padding:8px;border-radius:50%;font-size:20px;transition:.2s;position:relative}
+.icon-btn:hover{background:var(--hv)}
+.badge{position:absolute;top:3px;right:3px;background:var(--rd);color:#fff;font-size:10px;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.avatar{width:32px;height:32px;border-radius:50%;background:#7c3aed;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;cursor:pointer;margin-right:4px}
+.sidebar{position:fixed;top:56px;right:0;bottom:0;width:220px;background:var(--bg);z-index:90;overflow-y:auto;padding:12px 4px;transition:transform .2s;border-left:1px solid var(--bd)}
+.sidebar.collapsed{transform:translateX(100%)}
+.sidebar-section{padding:8px 12px;font-size:13px;color:var(--t2);font-weight:500;margin-top:4px}
+.sidebar-link{display:flex;align-items:center;gap:14px;padding:10px 12px;border-radius:10px;cursor:pointer;transition:.2s;text-decoration:none;color:var(--tx);font-size:14px}
+.sidebar-link:hover{background:var(--hv)}.sidebar-link.active-link{background:var(--hv);font-weight:600}
+hr{border:none;border-top:1px solid var(--bd);margin:8px 12px}
+.main{padding-top:56px;transition:margin-right .2s}
+.main.expanded{margin-right:220px}.main.collapsed{margin-right:0}
+.categories{position:sticky;top:56px;z-index:50;background:var(--bg);padding:10px 16px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.categories::-webkit-scrollbar{display:none}
+.cat-chip{padding:7px 14px;border-radius:8px;font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer;border:none;transition:.2s;background:var(--hv);color:var(--tx)}
+.cat-chip:hover{background:#3d3d3d}.cat-chip.active{background:#fff;color:#000}
+.video-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;padding:20px 16px}
+@media(max-width:640px){.video-grid{grid-template-columns:1fr}.sidebar{width:100%}}
+.video-card{cursor:pointer}
+.video-card:hover .thumb img{transform:scale(1.04)}
+.thumb{position:relative;aspect-ratio:16/9;background:var(--hv);border-radius:12px;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover;transition:transform .3s}
+.thumb .duration{position:absolute;bottom:6px;left:6px;background:rgba(0,0,0,0.85);color:#fff;font-size:12px;padding:2px 6px;border-radius:4px;font-weight:500}
+.card-info{display:flex;gap:12px;margin-top:10px;padding:0 4px}
+.card-avatar{width:36px;height:36px;border-radius:50%;flex-shrink:0;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:18px;background:#333}
+.card-text h3{font-size:14px;font-weight:500;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:4px}
+.card-text .channel{font-size:12px;color:var(--t2)}.card-text .meta{font-size:12px;color:var(--t2)}
+.watch-layout{display:flex;gap:0;padding:16px;max-width:1400px;margin:0 auto}
+.watch-main{flex:1;min-width:0}.watch-sidebar{width:380px;flex-shrink:0;padding-right:16px}
+@media(max-width:1000px){.watch-layout{flex-direction:column}.watch-sidebar{width:100%;padding-right:0;margin-top:20px}}
+.video-player{aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer}
+.video-player img{width:100%;height:100%;object-fit:cover}
+.play-btn{position:absolute;width:68px;height:48px;background:rgba(0,0,0,0.7);border:none;border-radius:12px;color:#fff;font-size:28px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s}
+.play-btn:hover{background:var(--rd)}
+.video-title{font-size:20px;font-weight:600;margin:16px 0 8px}
+.video-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:16px}
+.channel-mini{display:flex;align-items:center;gap:12px}
+.channel-mini .av{width:40px;height:40px;border-radius:50%;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:20px;background:#333}
+.chan-name{font-weight:500;font-size:14px}.chan-subs{font-size:12px;color:var(--t2)}
+.sub-btn{padding:9px 18px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:.2s}
+.sub-btn.off{background:#fff;color:#000}.sub-btn.off:hover{background:#ddd}
+.sub-btn.on{background:var(--hv);color:var(--tx)}.sub-btn.on:hover{background:var(--bd)}
+.action-group{display:flex;margin-right:auto;gap:6px}
+.like-group{display:flex;align-items:center;background:var(--hv);border-radius:20px;overflow:hidden}
+.like-group button{background:none;border:none;color:var(--tx);cursor:pointer;padding:9px 14px;font-size:16px;transition:.2s;display:flex;align-items:center;gap:4px}
+.like-group button:hover{background:var(--bd)}.like-group .divider{width:1px;background:var(--bd);height:24px;align-self:center}
+.desc-box{background:var(--hv);border-radius:12px;padding:14px;margin:12px 0}
+.desc-box .vd{font-size:13px;font-weight:500;margin-bottom:8px}.desc-box dd{font-size:14px;white-space:pre-wrap}
+.comments-section{margin-top:16px}.comments-section h3{font-size:18px;margin-bottom:16px}
+.comment-form{display:flex;gap:12px;margin-bottom:20px}
+.comment-av{width:36px;height:36px;border-radius:50%;background:#7c3aed;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px}
+.comment-input-wrap{flex:1}
+.comment-input-wrap input{width:100%;background:transparent;border:none;border-bottom:1px solid var(--bd);padding:8px 0;color:var(--tx);font-size:14px;outline:none}
+.comment-input-wrap input:focus{border-color:var(--tx)}
+.comment-btns{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+.comment-btns button{padding:8px 16px;border-radius:20px;font-size:13px;font-weight:500;cursor:pointer;border:none}
+.btn-cancel{background:transparent;color:var(--tx)}.btn-cancel:hover{background:var(--hv)}
+.btn-submit{background:var(--bl);color:#000}.btn-submit:disabled{background:var(--hv);color:var(--t2);cursor:not-allowed}
+.comment-item{display:flex;gap:12px;margin-bottom:16px}.comment-item .body{flex:1}
+.comment-user{font-size:13px;font-weight:500;margin-bottom:3px}
+.comment-user span{font-size:12px;color:var(--t2);margin-right:6px}
+.comment-text{font-size:14px;margin-bottom:6px}
+.comment-actions{display:flex;gap:12px;font-size:12px;color:var(--t2)}
+.comment-actions button{background:none;border:none;cursor:pointer;color:var(--t2);font-size:12px;display:flex;align-items:center;gap:4px;padding:4px 0}
+.comment-actions button:hover{color:var(--tx)}
+.upload-page{max-width:640px;margin:24px auto;padding:0 16px}.upload-page h1{font-size:24px;margin-bottom:24px}
+.dropzone{border:2px dashed var(--bd);border-radius:16px;padding:48px;text-align:center;cursor:pointer;transition:.2s;margin-bottom:20px}
+.dropzone:hover{border-color:var(--bl);background:rgba(62,166,255,0.05)}
+.dropzone .icon{font-size:48px;margin-bottom:12px}.dropzone p{font-size:15px;margin-bottom:4px}
+.dropzone span{font-size:12px;color:var(--t2)}.dropzone input{display:none}
+.form-group{margin-bottom:16px}.form-group label{display:block;font-size:14px;font-weight:500;margin-bottom:6px}
+.form-group input,.form-group textarea,.form-group select{width:100%;background:var(--hv);border:1px solid var(--bd);border-radius:10px;padding:12px;color:var(--tx);font-size:14px;outline:none;font-family:inherit}
+.form-group textarea{resize:vertical;min-height:100px}
+.upload-btn{width:100%;padding:14px;background:var(--rd);color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;transition:.2s}
+.upload-btn:hover{background:#e0002e}.upload-btn:disabled{background:var(--hv);color:var(--t2);cursor:not-allowed}
+.channel-header{background:linear-gradient(135deg,#1e1b4b,#312e81);height:180px;position:relative}
+.ch-info-bar{max-width:1200px;margin:0 auto;padding:0 24px;display:flex;align-items:flex-start;gap:20px;margin-top:-40px}
+.ch-big-av{width:80px;height:80px;border-radius:50%;border:4px solid var(--bg);background:#7c3aed;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:32px}
+.back-btn{display:inline-flex;align-items:center;gap:6px;background:none;border:none;color:var(--tx);cursor:pointer;font-size:14px;padding:8px 0;margin-bottom:12px}
+.back-btn:hover{color:var(--bl)}
+.toast{position:fixed;bottom:24px;right:50%;transform:translateX(50%);background:var(--hv);color:var(--tx);padding:12px 24px;border-radius:12px;font-size:14px;z-index:200;animation:slideUp .3s}
+@keyframes slideUp{from{transform:translateX(50%) translateY(20px);opacity:0}to{transform:translateX(50%) translateY(0);opacity:1}}
+.spinner{width:40px;height:40px;border:3px solid var(--bd);border-top-color:var(--tx);border-radius:50%;animation:spin .8s linear infinite;margin:60px auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hidden{display:none!important}
+.empty-state{text-align:center;padding:60px;color:var(--t2);font-size:16px}
+.search-tag{font-size:14px;color:var(--t2);margin-bottom:16px;padding:0 16px}.search-tag b{color:var(--tx)}
+.progress-bar{height:4px;background:var(--bd);border-radius:2px;overflow:hidden;margin-bottom:16px}
+.progress-bar .fill{height:100%;background:var(--rd);border-radius:4px;transition:width .3s}
+.tab-bar{display:flex;gap:24px;border-bottom:1px solid var(--bd);padding:0 24px;margin-bottom:20px}
+.tab-btn{background:none;border:none;color:var(--t2);cursor:pointer;font-size:14px;font-weight:500;padding:12px 0;transition:.2s;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab-btn:hover{color:var(--tx)}.tab-btn.active{color:var(--tx);border-bottom-color:var(--tx)}
+</style>
+</head>
+<body>
+<nav class="navbar">
+<div class="nav-left">
+<button class="hamburger" onclick="toggleSidebar()">☰</button>
+<a href="#" class="logo" onclick="navigate('home')"><span class="you">You</span><span class="tube">Clone</span><span class="ma">MA</span></a>
+</div>
+<div class="search-area">
+<div class="search-box">
+<input type="text" id="searchInput" placeholder="بحث" onkeyup="if(event.key==='Enter')doSearch()">
+<button onclick="doSearch()">🔍</button>
+</div>
+</div>
+<div class="nav-right">
+<button class="icon-btn" onclick="navigate('upload')" title="رفع">📹</button>
+<button class="icon-btn">🔔<span class="badge">3</span></button>
+<div class="avatar" onclick="navigate('channel','me')">أ</div>
+</div>
+</nav>
+
+<aside class="sidebar" id="sidebar">
+<div class="sidebar-section">🏠 الرئيسية</div>
+<a class="sidebar-link" onclick="navigate('home')">🏠 الرئيسية</a>
+<a class="sidebar-link" onclick="navigate('trending')">🔥 الأكثر رواجًا</a>
+<a class="sidebar-link" onclick="navigate('home')">📺 الاشتراكات</a>
+<hr>
+<div class="sidebar-section">📚 المكتبة</div>
+<a class="sidebar-link" onclick="navigate('history')">🕐 السجل</a>
+<a class="sidebar-link" onclick="navigate('liked')">👍 أعجبتني</a>
+<a class="sidebar-link" onclick="navigate('channel','me')">🎬 فيديوهاتي</a>
+<hr>
+<div class="sidebar-section">🔍 استكشاف</div>
+<a class="sidebar-link" onclick="doCategorySearch('موسيقى')">🎵 موسيقى</a>
+<a class="sidebar-link" onclick="doCategorySearch('رياضة')">⚽ رياضة</a>
+<a class="sidebar-link" onclick="doCategorySearch('ألعاب')">🎮 ألعاب</a>
+<a class="sidebar-link" onclick="doCategorySearch('برمجة')">💻 برمجة</a>
+<a class="sidebar-link" onclick="doCategorySearch('تعليم')">📖 تعليم</a>
+</aside>
+
+<main class="main expanded" id="mainContent"></main>
+
+<script>
+// ═══════════ DATABASE ═══════════
+const U=[{id:'u1',un:'amine_tech',dn:'أمين التقنية',av:'🧑‍💻',sc:125000},{id:'u2',un:'sara_cook',dn:'سارة للطبخ',av:'👩‍🍳',sc:89000},{id:'u3',un:'gaming_pro',dn:'Gaming Pro',av:'🎮',sc:450000},{id:'u4',un:'music_world',dn:'عالم الموسيقى',av:'🎵',sc:320000},{id:'u5',un:'science_ch',dn:'قناة العلوم',av:'🔬',sc:210000},{id:'u6',un:'travel_ma',dn:'سفريات المغرب',av:'✈️',sc:67000},{id:'u7',un:'dev_arabic',dn:'مبرمج عربي',av:'💻',sc:340000},{id:'u8',un:'sports24',dn:'رياضة 24',av:'⚽',sc:560000},{id:'me',un:'dine_alaa',dn:'دين العلا',av:'🧑',sc:3}];
+const V=[{id:'v1',uid:'u7',t:'تعلم React.js في 60 دقيقة — دورة كاملة 2026',d:'في هذا الفيديو غادي نتعلمو React.js من الصفر حتى الاحتراف. غادي نشرح جميع الأساسيات: Components, Props, State, Hooks, Router, و API integration. هاد الدورة مناسبة للمبتدئين والمستوى المتوسط.',dur:3720,vi:245000,li:12300,cat:'برمجة',dt:'2026-07-20',th:'https://picsum.photos/seed/r1/640/360'},{id:'v2',uid:'u1',t:'أفضل 10 إضافات VS Code لكل مبرمج 2026',d:'اكتشف أقوى الإضافات لـ Visual Studio Code اللي غادي تضاعف إنتاجيتك. من GitHub Copilot حتى Thunder Client.',dur:840,vi:189000,li:9800,cat:'برمجة',dt:'2026-07-18',th:'https://picsum.photos/seed/r2/640/360'},{id:'v3',uid:'u2',t:'طريقة عمل البيتزا الإيطالية الأصلية — وصفة سرية',d:'الوصفة الأصلية للبيتزا النابولية... من العجين حتى الفرن. سر الطهاة الإيطاليين.',dur:1500,vi:567000,li:34200,cat:'طهي',dt:'2026-07-15',th:'https://picsum.photos/seed/r3/640/360'},{id:'v4',uid:'u3',t:'أفضل 5 ألعاب جديدة 2026 — جرافيك خرافي!',d:'استعراض لأفضل ألعاب هاد العام... GTA 6, Elder Scrolls 6, وغيرهم.',dur:960,vi:1200000,li:87000,cat:'ألعاب',dt:'2026-07-19',th:'https://picsum.photos/seed/r4/640/360'},{id:'v5',uid:'u4',t:'موسيقى هادئة للدراسة والتركيز — 3 ساعات',d:'مزيج من الموسيقى الكلاسيكية والهادئة... مثالية للدراسة والعمل والتركيز العميق. بدون كلمات.',dur:10800,vi:890000,li:45000,cat:'موسيقى',dt:'2026-07-10',th:'https://picsum.photos/seed/r5/640/360'},{id:'v6',uid:'u5',t:'كيف يعمل الثقب الأسود؟ — شرح مبسط',d:'شرح علمي مبسط لمفهوم الثقوب السوداء... من نظرية أينشتاين حتى أول صورة حقيقية.',dur:1260,vi:340000,li:21000,cat:'تعليم',dt:'2026-07-16',th:'https://picsum.photos/seed/r6/640/360'},{id:'v7',uid:'u8',t:'ملخص مباراة المغرب vs البرازيل — كأس العالم 2026',d:'ملخص كامل لأفضل مباراة في تاريخ المنتخب المغربي... أهداف + تحليل.',dur:720,vi:2300000,li:156000,cat:'رياضة',dt:'2026-07-14',th:'https://picsum.photos/seed/r7/640/360'},{id:'v8',uid:'u6',t:'زيارة مدينة شفشاون — أجمل مدينة زرقاء في العالم',d:'جولة سياحية في مدينة شفشاون الساحرة... الأزقة الزرقاء، الأكل التقليدي، وأماكن الإقامة.',dur:1800,vi:156000,li:9800,cat:'سفر',dt:'2026-07-12',th:'https://picsum.photos/seed/r8/640/360'},{id:'v9',uid:'u7',t:'بناء API كامل بـ Node.js + Express في 30 دقيقة',d:'شرح عملي لبناء REST API متكامل... مع قاعدة بيانات MongoDB واختبارات.',dur:1920,vi:167000,li:8900,cat:'برمجة',dt:'2026-07-17',th:'https://picsum.photos/seed/r9/640/360'},{id:'v10',uid:'u3',t:'تحدي 24 ساعة في بيت مسكون — ما تتفرج وحدك!',d:'قضينا 24 ساعة كاملة في واحد البيت المسكون... أشياء مرعبة وقعت!',dur:2700,vi:450000,li:28000,cat:'ترفيه',dt:'2026-07-13',th:'https://picsum.photos/seed/r10/640/360'},{id:'v11',uid:'u8',t:'تمارين منزلية لبناء العضلات — بدون معدات',d:'روتين تدريبي كامل... 30 دقيقة فقط! مناسب للجميع.',dur:2100,vi:78000,li:5400,cat:'رياضة',dt:'2026-07-11',th:'https://picsum.photos/seed/r11/640/360'},{id:'v12',uid:'u2',t:'كيفية صنع الكسكس المغربي التقليدي خطوة بخطوة',d:'الطريقة الأصلية لكسكس الجمعة... كما كانت تصنعه جداتنا.',dur:2400,vi:234000,li:18700,cat:'طهي',dt:'2026-07-09',th:'https://picsum.photos/seed/r12/640/360'}];
+let C=[{id:'c1',vid:'v1',uid:'u1',txt:'شرح ممتاز! استفدت بزاف من هاد الدورة 🙌',li:45,dt:'2026-07-21'},{id:'c2',vid:'v1',uid:'u3',txt:'أفضل دورة React شفتها على الإطلاق. شكراً!',li:32,dt:'2026-07-21'},{id:'c3',vid:'v7',uid:'u1',txt:'المغرب بلاد العز 🇲🇦❤️',li:230,dt:'2026-07-15'},{id:'c4',vid:'v7',uid:'u6',txt:'أداء بطولي من الأسود!',li:156,dt:'2026-07-15'},{id:'c5',vid:'v3',uid:'u5',txt:'جربت الوصفة وطلعو تحفة! شكراً سارة 👏',li:89,dt:'2026-07-16'},{id:'c6',vid:'v4',uid:'u8',txt:'الجرافيك تاع GTA 6 خيالي!',li:67,dt:'2026-07-20'},{id:'c7',vid:'v12',uid:'u6',txt:'الكسكس المغربي هو الأفضل في العالم ❤️',li:112,dt:'2026-07-10'}];
+let subs={},likes={},history=[],CU='me',sidebarOpen=true;
+
+function getUser(uid){return U.find(u=>u.id===uid)||{dn:'مستخدم',av:'👤',un:'user',sc:0}}
+function fmtNum(n){if(!n)return'0';if(n>=1e9)return(n/1e9).toFixed(1)+'B';if(n>=1e6)return(n/1e6).toFixed(1)+'M';if(n>=1e3)return(n/1e3).toFixed(1)+'K';return''+n}
+function fmtDur(s){if(!s)return'0:00';let m=Math.floor(s/60),se=s%60;if(s>=3600){let h=Math.floor(s/3600);m%=60;return h+':'+String(m).padStart(2,'0')+':'+String(se).padStart(2,'0')}return m+':'+String(se).padStart(2,'0')}
+function timeAgo(d){try{let diff=Date.now()-new Date(d).getTime(),mins=Math.floor(diff/6e4);if(mins<1)return'الآن';if(mins<60)return'منذ '+mins+' دقيقة';let hrs=Math.floor(mins/60);if(hrs<24)return'منذ '+hrs+' ساعة';let days=Math.floor(hrs/24);if(days<30)return'منذ '+days+' يوم';let mos=Math.floor(days/30);if(mos<12)return'منذ '+mos+' شهر';return'منذ '+Math.floor(mos/12)+' سنة'}catch{return''}}
+function fmtDate(d){try{return new Date(d).toLocaleDateString('ar-MA',{year:'numeric',month:'long',day:'numeric'})}catch{return d}}
+function toast(msg){let el=document.createElement('div');el.className='toast';el.textContent=msg;document.body.appendChild(el);setTimeout(()=>el.remove(),2500)}
+function toggleSidebar(){sidebarOpen=!sidebarOpen;document.getElementById('sidebar').classList.toggle('collapsed',!sidebarOpen);document.getElementById('mainContent').classList.toggle('expanded',sidebarOpen);document.getElementById('mainContent').classList.toggle('collapsed',!sidebarOpen)}
+
+function vCard(v){
+  let u=getUser(v.uid);
+  return '<div class="video-card" onclick="navigate(\'watch\',\''+v.id+'\')"><div class="thumb"><img src="'+v.th+'" alt="'+v.t+'" loading="lazy" onerror="this.src=\'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 640 360%22><rect fill=%22%23333%22 width=%22640%22 height=%22360%22/><text fill=%22%23888%22 x=%22320%22 y=%22190%22 text-anchor=%22middle%22 font-size=%2236%22>🎬</text></svg>\'"><span class="duration">'+fmtDur(v.dur)+'</span></div><div class="card-info"><div class="card-avatar" onclick="event.stopPropagation();navigate(\'channel\',\''+v.uid+'\')">'+u.av+'</div><div class="card-text"><h3>'+v.t+'</h3><div class="channel">'+u.dn+'</div><div class="meta">'+fmtNum(v.vi)+' مشاهدة • '+timeAgo(v.dt)+'</div></div></div></div>';
+}
+function renderHome(filterCat){
+  let vs=filterCat?V.filter(v=>v.cat===filterCat):V;
+  vs.sort((a,b)=>new Date(b.dt)-new Date(a.dt));
+  let html='<div class="categories">';
+  ['الكل','موسيقى','رياضة','ألعاب','برمجة','تعليم','طهي','سفر','ترفيه'].forEach(c=>{html+='<button class="cat-chip'+(filterCat===c||(!filterCat&&c==='الكل')?' active':'')+'" onclick="'+((c==='الكل'&&!filterCat)?'navigate(\'home\')':c==='الكل'?'renderHome()':'doCategorySearch(\''+c+'\')')+'">'+c+'</button>';});
+  html+='</div><div class="video-grid">';
+  if(vs.length===0)html+='<div class="empty-state">لا توجد فيديوهات</div>';
+  else vs.forEach(v=>html+=vCard(v));
+  html+='</div>';
+  document.getElementById('mainContent').innerHTML=html;
+  window.scrollTo(0,0);
+}
+
+function renderWatch(vid){
+  let v=V.find(x=>x.id===vid);if(!v)return renderHome();
+  let u=getUser(v.uid);
+  let isSub=subs[CU]&&subs[CU].has(v.uid);
+  let isLiked=likes[CU]&&likes[CU].has(vid);
+  if(!history.find(h=>h.vid===vid)){history.unshift({vid,dt:new Date().toISOString()});if(history.length>50)history.length=50;}
+  let related=V.filter(x=>x.id!==vid&&(x.cat===v.cat||x.uid===v.uid)).slice(0,8);
+  let vcs=C.filter(c=>c.vid===vid).sort((a,b)=>b.li-a.li);
+  
+  let html='<div class="watch-layout"><div class="watch-main"><div class="video-player" onclick="this.querySelector(\'.play-btn\').style.display=\'none\';this.querySelector(\'img\').style.display=\'none\';this.innerHTML+=\'<div style=position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:var(--t2);font-size:18px>▶ جاري التشغيل — محاكي</div>\'"><img src="'+v.th+'" alt="'+v.t+'" onerror="this.src=\'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 640 360%22><rect fill=%22%23333%22 width=%22640%22 height=%22360%22/><text fill=%22%23888%22 x=%22320%22 y=%22190%22 text-anchor=%22middle%22 font-size=%2236%22>▶</text></svg>\'"><div class="play-btn">▶</div></div>';
+  html+='<div class="video-title">'+v.t+'</div><div class="video-actions"><div class="channel-mini"><div class="av" onclick="navigate(\'channel\',\''+v.uid+'\')" style="cursor:pointer">'+u.av+'</div><div style="cursor:pointer" onclick="navigate(\'channel\',\''+v.uid+'\')"><div class="chan-name">'+u.dn+'</div><div class="chan-subs">'+fmtNum(u.sc)+' مشترك</div></div></div>';
+  html+='<button class="sub-btn '+(isSub?'on':'off')+'" id="subBtn" onclick="toggleSub(\''+v.uid+'\')">'+(isSub?'مشترك ✓':'اشتراك')+'</button><div class="action-group"><div class="like-group"><button id="likeBtn" onclick="toggleLike(\''+vid+'\')" style="color:'+(isLiked?'var(--bl)':'var(--tx)')+'">👍 <span id="likeCount">'+fmtNum(v.li)+'</span></button><div class="divider"></div><button>👎</button></div><button class="sub-btn on" style="display:flex;align-items:center;gap:6px">↗ مشاركة</button><button class="sub-btn on" style="display:flex;align-items:center;gap:6px">💾 حفظ</button></div></div>';
+  html+='<div class="desc-box"><div class="vd">'+fmtNum(v.vi)+' مشاهدة • '+fmtDate(v.dt)+'</div><div class="dd">'+(v.d||'لا يوجد وصف')+'</div></div>';
+  html+='<div class="comments-section"><h3>'+vcs.length+' تعليق</h3><div class="comment-form"><div class="comment-av">'+getUser(CU).av+'</div><div class="comment-input-wrap"><input type="text" id="commentInput" placeholder="أضف تعليقًا..." onkeyup="if(event.key===\'Enter\')addComment(\''+vid+'\')"><div class="comment-btns hidden" id="commentBtns"><button class="btn-cancel" onclick="cancelComment()">إلغاء</button><button class="btn-submit" onclick="addComment(\''+vid+'\')">تعليق</button></div></div></div>';
+  vcs.forEach(c=>{
+    let cu=getUser(c.uid);
+    html+='<div class="comment-item"><div class="comment-av" style="background:#333">'+cu.av+'</div><div class="body"><div class="comment-user">@'+cu.un+'<span>'+timeAgo(c.dt)+'</span></div><div class="comment-text">'+c.txt+'</div><div class="comment-actions"><button onclick="likeComment(\''+c.id+'\')">👍 <span id="clike-'+c.id+'">'+c.li+'</span></button><button>👎</button><button>رد</button></div></div></div>';
+  });
+  html+='</div></div>';
+  // Sidebar
+  html+='<div class="watch-sidebar"><div class="video-grid">';
+  related.forEach(rv=>html+=vCard(rv));
+  html+='</div></div></div>';
+  
+  document.getElementById('mainContent').innerHTML=html;
+  window.scrollTo(0,0);
+  
+  // Wire up comment input
+  let inp=document.getElementById('commentInput');
+  if(inp){inp.addEventListener('input',function(){document.getElementById('commentBtns').classList.toggle('hidden',!this.value.trim())});}
+}
+
+function addComment(vid){
+  let inp=document.getElementById('commentInput');if(!inp||!inp.value.trim())return;
+  C.push({id:'c'+Date.now(),vid,uid:CU,txt:inp.value,li:0,dt:new Date().toISOString()});
+  toast('تم إضافة التعليق ✓');
+  renderWatch(vid);
+}
+function cancelComment(){let inp=document.getElementById('commentInput');if(inp){inp.value='';document.getElementById('commentBtns').classList.add('hidden')}}
+function toggleSub(uid){
+  if(!subs[CU])subs[CU]=new Set();
+  if(subs[CU].has(uid)){subs[CU].delete(uid);let u=U.find(x=>x.id===uid);if(u)u.sc=Math.max(u.sc-1,0);toast('تم إلغاء الاشتراك');}
+  else{subs[CU].add(uid);let u=U.find(x=>x.id===uid);if(u)u.sc++;toast('تم الاشتراك ✓');}
+  let btn=document.getElementById('subBtn');if(btn){let isSub=subs[CU].has(uid);btn.textContent=isSub?'مشترك ✓':'اشتراك';btn.className='sub-btn '+(isSub?'on':'off');}
+}
+function toggleLike(vid){
+  if(!likes[CU])likes[CU]=new Set();
+  let v=V.find(x=>x.id===vid);if(!v)return;
+  if(likes[CU].has(vid)){likes[CU].delete(vid);v.li=Math.max(v.li-1,0);}
+  else{likes[CU].add(vid);v.li++;}
+  let btn=document.getElementById('likeBtn');let cnt=document.getElementById('likeCount');
+  let isLiked=likes[CU].has(vid);if(btn)btn.style.color=isLiked?'var(--bl)':'var(--tx)';if(cnt)cnt.textContent=fmtNum(v.li);
+}
+function likeComment(cid){
+  let c=C.find(x=>x.id===cid);if(!c)return;c.li++;
+  let el=document.getElementById('clike-'+cid);if(el)el.textContent=c.li;
+}
+
+function renderSearch(q){
+  let vs=V.filter(v=>v.t.includes(q)||v.d.includes(q)||v.cat.includes(q));
+  let html='<div class="search-tag">نتائج البحث عن: <b>"'+q+'"</b></div><div class="video-grid">';
+  if(vs.length===0)html+='<div class="empty-state">لا توجد نتائج لـ "'+q+'"</div>';
+  else vs.forEach(v=>html+=vCard(v));
+  html+='</div>';
+  document.getElementById('mainContent').innerHTML=html;
+  window.scrollTo(0,0);
+}
+
+function renderChannel(uid){
+  let u=getUser(uid);if(!u)return renderHome();
+  let vs=getUserVideos(uid);let isSub=subs[CU]&&subs[CU].has(uid);
+  let html='<div class="channel-header"></div><div class="ch-info-bar"><div class="ch-big-av">'+u.av+'</div><div style="padding-top:8px"><h1 style="font-size:24px">'+u.dn+'</h1><div style="font-size:14px;color:var(--t2);margin-top:4px">@'+u.un+' • '+fmtNum(u.sc)+' مشترك • '+vs.length+' فيديو</div><button class="sub-btn '+(isSub?'on':'off')+'" onclick="toggleSub(\''+uid+'\');renderChannel(\''+uid+'\')" style="margin-top:12px">'+(isSub?'مشترك ✓':'اشتراك')+'</button></div></div><div class="tab-bar"><button class="tab-btn active">الفيديوهات</button><button class="tab-btn">قوائم التشغيل</button><button class="tab-btn">نبذة</button></div><div class="video-grid">';
+  if(vs.length===0)html+='<div class="empty-state">لا توجد فيديوهات</div>';
+  else vs.forEach(v=>html+=vCard(v));
+  html+='</div>';
+  document.getElementById('mainContent').innerHTML=html;
+  window.scrollTo(0,0);
+}
+
+function renderTrending(){
+  let vs=[...V].sort((a,b)=>b.vi-a.vi).slice(0,8);
+  let html='<div style="padding:20px 16px"><h2 style="font-size:22px;margin-bottom:16px">🔥 الأكثر رواجًا</h2><div class="video-grid">';
+  vs.forEach(v=>html+=vCard(v));
+  html+='</div></div>';
+  document.getElementById('mainContent').innerHTML=html;
+}
+
+function renderHistory(){
+  let vs=history.map(h=>V.find(v=>v.id===h.vid)).filter(Boolean);
+  let html='<div style="padding:20px 16px"><h2 style="font-size:22px;margin-bottom:16px">🕐 سجل المشاهدة</h2><div class="video-grid">';
+  if(vs.length===0)html+='<div class="empty-state">لا يوجد سجل مشاهدة</div>';
+  else vs.forEach(v=>html+=vCard(v));
+  html+='</div></div>';
+  document.getElementById('mainContent').innerHTML=html;
+}
+
+function renderLiked(){
+  let vs=likes[CU]?Array.from(likes[CU]).map(vid=>V.find(v=>v.id===vid)).filter(Boolean):[];
+  let html='<div style="padding:20px 16px"><h2 style="font-size:22px;margin-bottom:16px">👍 فيديوهات أعجبتني</h2><div class="video-grid">';
+  if(vs.length===0)html+='<div class="empty-state">لم تعجب بأي فيديو بعد</div>';
+  else vs.forEach(v=>html+=vCard(v));
+  html+='</div></div>';
+  document.getElementById('mainContent').innerHTML=html;
+}
+
+function renderUpload(){
+  let html='<div class="upload-page"><h1>📹 رفع فيديو</h1><label class="dropzone" id="dropZone"><div class="icon">⬆️</div><p>اسحب الفيديو هنا أو اضغط للاختيار</p><span>الأنواع المدعومة: MP4, WebM, MOV (حتى 2GB)</span><input type="file" accept="video/*" id="fileInput" onchange="handleFileSelect(event)"></label><div id="fileInfo" class="hidden"></div><div id="uploadProgress" class="hidden"><div class="progress-bar"><div class="fill" id="progressFill" style="width:0%"></div></div><p style="font-size:13px;color:var(--t2)" id="progressText">0%</p></div><div class="form-group"><label>العنوان *</label><input type="text" id="uploadTitle" placeholder="أضف عنوانًا للفيديو" maxlength="200"></div><div class="form-group"><label>الوصف</label><textarea id="uploadDesc" placeholder="أضف وصفًا..." maxlength="5000"></textarea></div><div class="form-group"><label>الفئة</label><select id="uploadCat"><option value="">اختر فئة</option><option>موسيقى</option><option>رياضة</option><option>ألعاب</option><option>برمجة</option><option>تعليم</option><option>طهي</option><option>سفر</option><option>ترفيه</option></select></div><button class="upload-btn" onclick="simulateUpload()">رفع الفيديو</button></div>';
+  document.getElementById('mainContent').innerHTML=html;
+}
+
+let selectedFile=null;
+function handleFileSelect(e){let f=e.target.files[0];if(!f)return;selectedFile=f;document.getElementById('fileInfo').innerHTML='<div style="background:var(--hv);padding:12px;border-radius:10px;margin-bottom:16px;display:flex;align-items:center;gap:12px"><span style="font-size:24px">🎬</span><div><p style="font-size:14px">'+f.name+'</p><p style="font-size:12px;color:var(--t2)">'+(f.size/1e6).toFixed(1)+' MB</p></div></div>';document.getElementById('fileInfo').classList.remove('hidden');}
+
+function simulateUpload(){
+  let title=document.getElementById('uploadTitle').value.trim();
+  if(!title){toast('العنوان مطلوب ⚠️');return}
+  let desc=document.getElementById('uploadDesc').value;
+  let cat=document.getElementById('uploadCat').value;
+  // Simulate progress
+  let pg=document.getElementById('uploadProgress');pg.classList.remove('hidden');
+  let fill=document.getElementById('progressFill'),ptxt=document.getElementById('progressText');
+  let p=0;let int=setInterval(()=>{p+=Math.random()*15;if(p>=100){p=100;clearInterval(int);
+    // Create video
+    let newV={id:'v'+Date.now(),uid:CU,t:title,d:desc||'لا يوجد وصف',dur:Math.floor(Math.random()*3600)+120,vi:0,li:0,cat:cat||'أخرى',dt:new Date().toISOString().split('T')[0],th:'https://picsum.photos/seed/v'+Date.now()+'/640/360'};
+    V.unshift(newV);toast('✅ تم رفع الفيديو بنجاح!');setTimeout(()=>navigate('watch',newV.id),1000);
+  }fill.style.width=p+'%';ptxt.textContent=Math.floor(p)+'%';},200);
+}
+
+function doSearch(){let q=document.getElementById('searchInput').value.trim();if(q)navigate('search',q)}
+function doCategorySearch(cat){navigate('home');setTimeout(()=>renderHome(cat),50)}
+function handleSearchKey(e){if(e.key==='Enter')doSearch()}
+
+function navigate(page,param){
+  if(page==='home')renderHome();
+  else if(page==='watch')renderWatch(param);
+  else if(page==='search')renderSearch(param);
+  else if(page==='channel')renderChannel(param);
+  else if(page==='trending')renderTrending();
+  else if(page==='history')renderHistory();
+  else if(page==='liked')renderLiked();
+  else if(page==='upload')renderUpload();
+}
+
+// Initialize
+renderHome();
+</script>
+</body>
+</html>
